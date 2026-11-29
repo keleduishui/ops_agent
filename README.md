@@ -1,11 +1,3 @@
-# ops-agent
-
-运维场景的 Agent：查文档、读本机状态、按流程巡检，危险操作先确认。
-
-对接真实数据的工具型 agent，不是聊天机器人。
-
----
-
 ## 能做什么
 
 | 场景 | 你怎么问 | 它怎么做 |
@@ -126,29 +118,8 @@ ops-agent/
 └── data/                    运行时数据（不提交）
 ```
 
----
 
-## 关键技术决策
 
-**为什么用 LangGraph 而不是纯 LangChain**
-`interrupt` 需要图级别的状态管理才能暂停恢复。函数调用做不到跨进程续跑。
-
-**为什么 Chroma 而不是 FAISS**
-Chroma 自带持久化和元数据过滤。FAISS 只是索引库，要自己做这些。
-
-**为什么向量库要做抽象**
-`VectorStore` 协议只要求 reset / add / search 三个方法。实测从 Chroma 切到 Milvus 只需改 `.env` 一行，评测结果 20/20 完全一致，业务代码零改动。
-
-**为什么回答要做自检**
-实测 embedding 相似度分不开对错（编造 0.532 vs 正确 0.563），改用第二个模型判断「回答是否被资料支持」。
-
-**为什么检索要设 0.55 阈值**
-无关问题实测最高 0.517，相关问题 0.653。低于阈值直接判「没找到」，不靠 prompt 约束。
-
-**为什么危险操作要 interrupt**
-模型能理解意图，但判断不了「现在该不该执行」。重启要人确认，只读命令用白名单。
-
----
 
 ## 配置
 
@@ -160,52 +131,4 @@ VECTOR_STORE=chroma          # 或 milvus
 REDIS_HOST=127.0.0.1
 ```
 
----
 
-## 运维
-
-```bash
-# 重建知识库索引（改了 docs/ 之后必须跑）
-python -m ops_agent.rag.index
-
-# 单元测试
-python -m pytest tests -q
-
-# 评测（20 条，LLM 评分）
-python -m eval.run
-
-# 演示（4 个核心场景）
-python demo.py
-
-# 查看检索日志
-python -m ops_agent.rag.trace -n 3
-```
-
-### 切换到 Milvus
-
-```bash
-# 1. 启动 Milvus（etcd + SeaweedFS + Milvus）
-docker compose -f compose.milvus.yaml up -d
-
-# 2. 确认 19530 就绪
-docker compose -f compose.milvus.yaml ps
-
-# 3. 把索引写进 Milvus（.env 里 VECTOR_STORE=milvus）
-python -m ops_agent.rag.index
-
-# 4. 验证
-python -m ops_agent --ask "磁盘告警阈值是多少"
-```
-
-切回 Chroma：把 `.env` 改成 `VECTOR_STORE=chroma` 并重建索引。
-
----
-
-## 已知限制
-
-- **单进程**：SQLite checkpointer 不支持多 worker，上生产要换 Postgres
-- **无鉴权**：接口裸奔，公网部署前必须加 API Key
-- **前端无历史列表**：只能看当前会话
-- **评测偶发波动**：模型有时不调检索直接作答，拒答率在 66%–100% 浮动
-- **Milvus 需单独启动**：`docker compose -f compose.milvus.yaml up -d`
-- **Milvus 用 SeaweedFS 替代 MinIO**：MinIO 镜像在国内镜像站被限流
