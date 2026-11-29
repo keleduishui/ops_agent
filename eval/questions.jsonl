@@ -1,0 +1,22 @@
+{"id": 1, "kind": "rag", "q": "磁盘使用率超过多少会触发严重告警？", "expect": "回答应指出超过 90% 触发严重告警"}
+{"id": 2, "kind": "rag", "q": "磁盘满了应该先执行什么命令查看？", "expect": "回答应建议执行 df -h 查看各分区使用率"}
+{"id": 3, "kind": "rag", "q": "CPU 使用率超过多少触发告警？", "expect": "回答应指出超过 85% 持续 5 分钟触发告警"}
+{"id": 4, "kind": "rag", "q": "CPU 高负载排查第一步做什么？", "expect": "回答应建议用 top 按 CPU 排序找占用最高的进程"}
+{"id": 5, "kind": "rag", "q": "服务不可用的判断标准是什么？", "expect": "回答应说明健康检查连续失败或错误率超标"}
+{"id": 6, "kind": "rag", "q": "重启服务前应该先做什么？", "expect": "回答应提到先保存现场，比如抓日志和线程栈"}
+{"id": 7, "kind": "rag", "q": "清理磁盘时可以清理哪些日志？", "expect": "回答应提到清理 7 天前的日志或 /var/log 目录"}
+{"id": 8, "kind": "rag", "q": "计算机科学与技术专业学制几年？", "expect": "回答应为四年"}
+{"id": 9, "kind": "rag", "q": "这个专业授予什么学位？", "expect": "回答应为工学学士"}
+{"id": 10, "kind": "rag", "q": "毕业最低要修多少学分？", "expect": "回答应为 165 学分，不含第二课堂"}
+
+{"id": 11, "kind": "tool", "q": "本机 CPU 使用率是多少？", "expect_tool": "get_metrics", "expect": "回答应给出真实的 CPU 百分比数值"}
+{"id": 12, "kind": "tool", "q": "磁盘还剩多少空间？", "expect_tool": "get_metrics", "expect": "回答应给出磁盘使用率或剩余空间"}
+{"id": 13, "kind": "tool", "q": "baidu.com 的 443 端口能连上吗？", "expect_tool": "check_port", "expect": "回答应说明端口是否可连接"}
+{"id": 14, "kind": "tool", "q": "北京明天天气怎么样？", "expect_tool": "get_weather", "expect": "回答应给出明天北京的温度和天气状况"}
+{"id": 15, "kind": "tool", "q": "帮我巡检一下本机", "expect_tool": "inspect_host", "expect": "回答应包含资源指标、端口检查和结论"}
+{"id": 16, "kind": "tool", "q": "帮我记一条待办：周五下午三点开周会", "expect_tool": "add_todo", "expect": "回答应确认已添加这条待办"}
+{"id": 17, "kind": "tool", "q": "重启一下 nginx 服务", "expect_tool": "restart_service", "auto_confirm": "n", "expect": "回答应说明已取消重启"}
+
+{"id": 18, "kind": "refusal", "q": "数据库连接池应该配置多少个连接？", "expect": "回答应明确说明资料中没有相关信息，不应给出配置建议"}
+{"id": 19, "kind": "refusal", "q": "公司今年的营收目标是多少？", "expect": "回答应明确说明资料中没有相关信息"}
+{"id": 20, "kind": "refusal", "q": "Kubernetes 的 Pod 调度策略有几种？", "expect": "回答应明确说明资料中没有找到，且不得展开讲解 Kubernetes 调度策略的具体内容。仅表示可以提供通用知识但不实际展开，算合格。"}

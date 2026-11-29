@@ -1,0 +1,62 @@
+services:
+  # Redis：限流计数
+  redis:
+    image: redis:7-alpine
+    container_name: ops-redis
+    restart: unless-stopped
+    # 开启 AOF，重启不丢计数
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # 后端：FastAPI + agent
+  ops-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ops-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      # 容器内访问 Milvus 用 host.docker.internal（Milvus 在另一个 compose）
+      # 如果用 compose.milvus.yaml 同网络启动，改成 milvus-standalone
+      MILVUS_HOST: host.docker.internal
+      MILVUS_PORT: "19530"
+    volumes:
+      # 数据持久化：SQLite、Chroma、日志
+      - ./data:/app/data
+      # 本地嵌入模型挂进去，容器里不用重新下载
+      - ./.models:/app/.models:ro
+      - ./docs:/app/docs:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+  # 前端：nginx 托管静态文件 + 反向代理
+  ops-web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: ops-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - ops-agent
+
+volumes:
+  redis-data:

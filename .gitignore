@@ -1,0 +1,54 @@
+# 环境变量与密钥（绝不能提交）
+.env
+.env.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.pytest-tmp/
+tests/_tmp/
+.venv/
+venv/
+
+# 运行时数据
+data/*.json
+data/*.jsonl
+data/*.log
+data/*.db
+data/*.db-*
+data/chroma/
+data/milvus/
+!data/.gitkeep
+
+# 本地模型（183MB，不入库）
+.models/
+*.safetensors
+*.bin
+*.onnx
+
+# 构建依赖与大文件
+docker/wheels/
+*.whl
+web/node_modules/
+web/dist/
+web/dist-ssr/
+*.local
+
+# 评测结果（每次跑都会变）
+eval/last_result.json
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log

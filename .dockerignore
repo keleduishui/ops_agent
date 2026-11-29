@@ -1,0 +1,34 @@
+# 构建镜像时排除的文件，不进镜像上下文
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.pytest-tmp/
+tests/_tmp/
+.venv/
+
+# 前端依赖和产物（单独构建）
+web/node_modules/
+web/dist/
+
+# 本地模型（用 volume 挂载，不打进镜像）
+.models/
+
+# 运行时数据
+data/
+data/*.db
+data/*.json
+data/chroma/
+
+# 密钥
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# 其他
+*.log
+.git/
